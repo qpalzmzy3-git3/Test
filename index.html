@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>报销记账 · 宣传动画演示</title>
+<style>
+  :root {
+    --bg-0: #070b14;
+    --bg-1: #0e1629;
+    --accent: #1677ff;
+    --accent-2: #38bdf8;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background: radial-gradient(circle at 25% 20%, #162447 0%, var(--bg-0) 65%);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    padding: 16px 12px 24px;
+    overflow-x: hidden;
+  }
+
+  /* 桌面端：16:9 横屏舞台 */
+  .stage-wrap {
+    width: min(96vw, calc(82vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 30px 90px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.08);
+    background:
+      radial-gradient(600px 360px at 78% 22%, rgba(56,189,248,0.16), transparent 65%),
+      radial-gradient(520px 340px at 22% 82%, rgba(22,119,255,0.18), transparent 65%),
+      linear-gradient(145deg, #090e1a 0%, #111b33 55%, #090d16 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6%;
+  }
+
+  /* 左侧宣传文案区 */
+  .promo-aside {
+    width: 40%;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .promo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    font-size: clamp(11px, 1.05vw, 14px);
+    color: #bae6fd;
+    margin-bottom: 14px;
+  }
+  .promo-title {
+    font-size: clamp(22px, 2.6vw, 40px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .promo-sub {
+    font-size: clamp(12px, 1.15vw, 16px);
+    line-height: 1.6;
+    color: rgba(226,232,240,0.78);
+    margin-bottom: 18px;
+  }
+  .step-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .step-pill {
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: clamp(10px, 0.9vw, 12.5px);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.68);
+    transition: all 0.18s ease;
+  }
+  .step-pill.active {
+    background: rgba(22,119,255,0.32);
+    border-color: rgba(125,211,252,0.85);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  /* 手机外壳与推镜头容器 */
+  .camera-layer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52%;
+    height: 100%;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: center center;
+    z-index: 4;
+  }
+  body.clean-mode .promo-aside { display: none; }
+  body.clean-mode .stage-wrap {
+    justify-content: center;
+    padding: 0;
+  }
+  body.clean-mode .camera-layer {
+    width: 100%;
+  }
+
+  .iphone-frame {
+    width: clamp(230px, 21vw, 330px);
+    max-height: 92%;
+    aspect-ratio: 9 / 19.5;
+    background: #0b0f19;
+    border-radius: 42px;
+    padding: 9px;
+    box-shadow:
+      0 24px 60px rgba(0,0,0,0.62),
+      inset 0 0 0 2px rgba(255,255,255,0.18),
+      0 0 0 1px rgba(0,0,0,0.9);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .dynamic-island {
+    position: absolute;
+    top: 17px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 31%;
+    height: 20px;
+    background: #05070c;
+    border-radius: 999px;
+    z-index: 50;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 33px;
+    overflow: hidden;
+    position: relative;
+    background: #f4f7fb;
+    color: var(--text);
+  }
+
+  /* 移动端/竖屏自适应：改为上下布局，彻底防止裁剪 */
+  @media (max-width: 820px), (orientation: portrait) {
+    .stage-wrap {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: auto;
+      min-height: auto;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 20px 16px 24px;
+      gap: 18px;
+      border-radius: 22px;
+    }
+    .promo-aside {
+      width: 100%;
+      text-align: center;
+    }
+    .promo-badge {
+      margin-bottom: 10px;
+    }
+    .promo-title {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .promo-sub {
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .step-pills {
+      justify-content: center;
+      gap: 6px;
+    }
+    .step-pill {
+      font-size: 11px;
+      padding: 4px 9px;
+    }
+    .camera-layer {
+      width: 100%;
+      height: auto;
+      padding: 4px 0;
+    }
+    .iphone-frame {
+      width: min(82vw, 310px);
+      max-height: none;
+    }
+  }
+
+  /* 场景层 */
+  .scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: scale(1.03);
+  }
+  .scene.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+
+  /* 0. 桌面启动场景 */
+  .home-wallpaper {
+    width: 100%; height: 100%;
+    background:
+      radial-gradient(circle at 20% 25%, #38bdf8 0%, transparent 45%),
+      radial-gradient(circle at 80% 75%, #2563eb 0%, transparent 50%),
+      linear-gradient(160deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+    padding: 44px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #fff;
+  }
+  .status-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 34px;
+    padding: 10px 16px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    z-index: 30;
+  }
+  .status-bar.dark { color: #0f172a; }
+  .status-bar.light { color: #fff; }
+
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px 9px;
+    margin-top: 6px;
+  }
+  .app-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 9.5px;
+    color: rgba(255,255,255,0.92);
+  }
+  .app-icon {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.22);
+  }
+  .app-icon.target {
+    background: linear-gradient(145deg, #ffffff 0%, #dbeafe 100%);
+    color: #1677ff;
+    border: 2px solid rgba(255,255,255,0.85);
+    position: relative;
+  }
+  .app-icon.target::after {
+    content: "¥";
+    position: absolute;
+    right: 3px; bottom: 2px;
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    background: #f59e0b;
+    color: #fff;
+    font-size: 9px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dock {
+    height: 58px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.22);
+    backdrop-filter: blur(14px);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    padding: 0 8px;
+    gap: 8px;
+  }
+  .dock .app-icon { width: 38px; height: 38px; margin: 0 auto; border-radius: 10px; }
+
+  /* 1. App 主界面 */
+  .app-shell {
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #eef4ff 0%, #f8fafc 42%, #f1f5f9 100%);
+    padding-top: 38px;
+  }
+  .url-bar {
+    margin: 4px 12px 6px;
+    height: 26px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #334155;
+  }
+  .app-header {
+    padding: 4px 12px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .app-header h1 { font-size: 15px; font-weight: 700; }
+  .backup-pill {
+    font-size: 9px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #15803d;
+    font-weight: 600;
+  }
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    padding: 4px 10px;
+    gap: 6px;
+  }
+  .quick-side {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 9.5px; color: var(--muted);
+  }
+  .quick-side .circle {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #fff; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .record-btn {
+    width: 88px; height: 88px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #38bdf8, #1677ff, #22c55e, #f59e0b, #38bdf8);
+    padding: 4px;
+    box-shadow: 0 10px 24px rgba(22,119,255,0.24);
+    cursor: pointer;
+    transition: transform 0.14s ease;
+  }
+  .record-btn-inner {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px;
+  }
+  .record-btn-inner .plus {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
+  }
+  .record-btn-inner span { font-size: 11.5px; font-weight: 700; color: #0f172a; }
+  .hint-sub { text-align: center; font-size: 9.5px; color: var(--muted); margin: 4px 0 8px; }
+
+  .summary-card {
+    margin: 0 12px 10px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .total-val { font-size: 20px; font-weight: 800; color: var(--accent); }
+  .total-label { font-size: 9px; color: var(--muted); margin-top: 2px; }
+  .count-val { font-size: 17px; font-weight: 800; text-align: right; }
+  .count-date { font-size: 9px; color: var(--muted); text-align: right; margin-top: 2px; }
+
+  .record-list { padding: 0 12px; flex: 1; }
+  .empty-tip { text-align: center; color: var(--muted); font-size: 10.5px; margin-top: 20px; }
+  .record-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 6px 18px rgba(15,23,42,0.05);
+  }
+  .record-item .title { font-size: 11.5px; font-weight: 700; }
+  .record-item .tags { margin-top: 4px; display: flex; gap: 5px; font-size: 9px; }
+  .tag-blue { background: #dbeafe; color: #1d4ed8; padding: 1px 6px; border-radius: 5px; }
+  .tag-amber { background: #fef3c7; color: #b45309; padding: 1px 6px; border-radius: 5px; }
+  .edit-chip { font-size: 9.5px; color: var(--accent); background: #eff6ff; padding: 4px 8px; border-radius: 7px; font-weight: 600; }
+
+  .bottom-bar {
+    padding: 8px 12px 18px;
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 8px;
+    background: rgba(255,255,255,0.92);
+    border-top: 1px solid var(--border);
+  }
+  .btn-secondary {
+    height: 34px; border-radius: 10px; border: 1px solid var(--border);
+    background: #f1f5f9; color: #334155; font-size: 11px; font-weight: 600;
+  }
+  .btn-primary {
+    height: 34px; border-radius: 10px; border: none;
+    background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+  }
+
+  /* 分步弹窗层：所有步骤卡片统一垂直居中 */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15,23,42,0.44);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 44px 0 0;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+  .modal-backdrop.with-keyboard {
+    justify-content: flex-end;
+    padding-top: 0;
+  }
+  .step-card {
+    margin: 0 10px 10px;
+    background: #fff;
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 18px 40px rgba(15,23,42,0.24);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .step-tag { font-size: 9.5px; color: var(--muted); }
+  .step-title { font-size: 14px; font-weight: 700; margin: 2px 0 9px; }
+  .input-box {
+    width: 100%;
+    min-height: 40px;
+    border: 1.5px solid var(--accent);
+    border-radius: 11px;
+    padding: 8px 11px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+  }
+  .caret {
+    display: inline-block;
+    width: 2px; height: 17px;
+    background: var(--accent);
+    margin-left: 2px;
+    animation: blink 0.75s infinite;
+  }
+  @keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+
+  .preset-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .chip {
+    padding: 4px 9px; border-radius: 999px;
+    border: 1px solid var(--border); background: #f8fafc;
+    font-size: 10.5px; color: #334155;
+  }
+  .chip.selected { background: #dbeafe; border-color: var(--accent); color: #1d4ed8; font-weight: 700; }
+
+  .select-box {
+    width: 100%; height: 40px; border-radius: 11px;
+    border: 1px solid var(--border); background: #f8fafc;
+    padding: 0 11px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; font-weight: 600;
+  }
+  .picker-sheet {
+    margin: 8px 0 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px;
+    display: none;
+  }
+  .picker-sheet.open { display: block; }
+  .picker-opt {
+    padding: 7px 10px; border-radius: 8px; font-size: 12px;
+    display: flex; justify-content: space-between;
+  }
+  .picker-opt.active { background: #eff6ff; color: var(--accent); font-weight: 700; }
+
+  .modal-actions {
+    display: grid; grid-template-columns: 1fr 1.35fr;
+    gap: 8px; margin-top: 11px;
+  }
+
+  /* 底部滑出键盘容器 */
+  .keyboard-drawer {
+    background: #e2e8f0;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -8px 24px rgba(15,23,42,0.14);
+    overflow: hidden;
+    transform: translateY(100%);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    display: none;
+  }
+  .keyboard-drawer.open {
+    display: block;
+    transform: translateY(0);
+  }
+  .kb-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: #cbd5e1;
+    font-size: 10.5px;
+    color: #334155;
+    font-weight: 600;
+  }
+  .kb-mode-pill {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.75);
+    color: #0f172a;
+    font-size: 9.5px;
+  }
+
+  /* 标准 3 列数字键盘 */
+  .keypad {
+    padding: 7px 7px 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .key {
+    height: 36px; border-radius: 7px;
+    background: #fff; border: none;
+    font-size: 14.5px; font-weight: 600; color: #0f172a;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.12);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .key.muted { background: #cbd5e1; }
+
+  /* 车牌/字符软键盘 */
+  .plate-keyboard {
+    padding: 7px 6px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .plate-row {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+  }
+  .plate-key {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    border-radius: 6px;
+    background: #fff;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0f172a;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .plate-key.wide { flex: 1.55; background: #cbd5e1; font-size: 11px; }
+  .plate-key.accent { background: #dbeafe; color: #1d4ed8; }
+  .plate-key.hit, .key.hit { background: #1677ff; color: #fff; transform: scale(0.95); }
+
+  /* 动态触控圆点与波纹 */
+  .tap-dot {
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: rgba(22, 119, 255, 0.85);
+    border: 2.5px solid #fff;
+    box-shadow: 0 4px 14px rgba(22,119,255,0.55);
+    transform: translate(-50%, -50%) scale(0);
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0;
+    transition: transform 0.1s ease, opacity 0.1s ease;
+  }
+  .tap-dot.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .tap-dot.press { transform: translate(-50%, -50%) scale(0.78); }
+  .tap-ripple {
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(22,119,255,0.8);
+    transform: translate(-50%, -50%) scale(0.6);
+    pointer-events: none;
+    z-index: 89;
+    opacity: 0;
+  }
+  .tap-ripple.play { animation: ripple 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  @keyframes ripple {
+    0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.6); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); }
+  }
+
+  /* 底部控制台 */
+  .controls {
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .ctrl-btn {
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .ctrl-btn.active { background: var(--accent); border-color: var(--accent); }
+  .status-text { font-size: 12px; color: rgba(255,255,255,0.72); width: 100%; text-align: center; margin-top: 4px; }
+</style>
+</head>
+<body>
+  <div class="stage-wrap" id="stageWrap">
+    <aside class="promo-aside">
+      <div class="promo-badge">PWA 离线记账 · 分步录入演示</div>
+      <h2 class="promo-title">从桌面启动<br/>到入账只需 5 步</h2>
+      <p class="promo-sub">零错字、标准键盘、动态对齐点击圆点，同步 Web Audio 点击与入账提示音。</p>
+      <div class="step-pills" id="stepPills">
+        <span class="step-pill" data-step="0">0. 启动 App</span>
+        <span class="step-pill" data-step="1">1. 金额 200</span>
+        <span class="step-pill" data-step="2">2. 摘要 加油</span>
+        <span class="step-pill" data-step="3">3. 行车费用</span>
+        <span class="step-pill" data-step="4">4. 普通发票</span>
+        <span class="step-pill" data-step="5">5. 渝 B·1766N</span>
+        <span class="step-pill" data-step="6">6. 完成入账</span>
+      </div>
+    </aside>
+
+    <div class="camera-layer" id="cameraLayer">
+      <div class="iphone-frame">
+        <div class="dynamic-island"></div>
+        <div class="phone-screen" id="phoneScreen">
+          <!-- 场景 0：手机桌面 -->
+          <div class="scene active" id="sceneHomeScreen">
+            <div class="status-bar light"><span>19:10</span><span>5G · 6%</span></div>
+            <div class="home-wallpaper">
+              <div class="app-grid">
+                <div class="app-item"><div class="app-icon" style="background:#12b7f5">Q</div><span>QQ</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#16a34a">♪</div><span>音乐</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#0284c7">支</div><span>支付宝</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#22c55e">微</div><span>微信</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#ea580c">淘</div><span>淘宝</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#e11d48">京</div><span>京东</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#dc2626">邮</div><span>邮箱</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#eab308">Q</div><span>QQ邮箱</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#991b1b">工</div><span>工行</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#facc15;color:#0f172a">美</div><span>美团</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#111827">M</div><span>墨迹</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#2563eb">携</div><span>携程</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#ef4444">du</div><span>地图</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#0ea5e9">企</div><span>企微</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#f97316">滴</div><span>滴滴</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#1d4ed8">铁</div><span>12306</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#09090b">♪</div><span>抖音</span></div>
+                <div class="app-item"><div class="app-icon" style="background:#7c2d12">5v5</div><span>王者</span></div>
+                <div class="app-item" id="appIconTarget">
+                  <div class="app-icon target">记</div>
+                  <span>报销记账</span>
+                </div>
+              </div>
+              <div class="dock">
+                <div class="app-icon" style="background:#22c55e">☎</div>
+                <div class="app-icon" style="background:#4ade80">✉</div>
+                <div class="app-icon" style="background:#3b82f6">du</div>
+                <div class="app-icon" style="background:#64748b">⚙</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 场景 1：报销记账 App -->
+          <div class="scene" id="sceneApp">
+            <div class="status-bar dark"><span>16:06</span><span>5GA · 58%</span></div>
+            <div class="app-shell">
+              <div class="url-bar">expense-note-three.vercel.app</div>
+              <div class="app-header">
+                <h1>报销待整理</h1>
+                <span class="backup-pill" id="backupBadge">本地自动备份就绪</span>
+              </div>
+              <div class="quick-row">
+                <div class="quick-side"><div class="circle">✓</div><span>票据核对</span></div>
+                <div class="record-btn" id="btnRecord">
+                  <div class="record-btn-inner">
+                    <div class="plus">+</div>
+                    <span>记一笔</span>
+                  </div>
+                </div>
+                <div class="quick-side"><div class="circle">🪙</div><span>聚财纳福</span></div>
+              </div>
+              <p class="hint-sub">待命就绪 · 点按进入分步录入</p>
+
+              <div class="summary-card">
+                <div>
+                  <div class="total-val" id="totalAmount">¥0.00</div>
+                  <div class="total-label">合计金额（支持 211+256 计算）</div>
+                </div>
+                <div>
+                  <div class="count-val" id="recordCount">0 笔</div>
+                  <div class="count-date" id="recordDate">—</div>
+                </div>
+              </div>
+
+              <div class="record-list" id="recordList">
+                <div class="empty-tip" id="emptyTip">暂无记录，点上方「记一笔」开始</div>
+              </div>
+
+              <div class="bottom-bar">
+                <button class="btn-secondary">更多</button>
+                <button class="btn-primary">数据补录</button>
+              </div>
+            </div>
+
+            <!-- 分步弹窗 -->
+            <div class="modal-backdrop" id="modalBackdrop">
+              <div class="step-card" id="stepCard">
+                <div class="step-tag" id="stepTag">步骤 1 / 5</div>
+                <div class="step-title" id="stepTitle">1. 金额</div>
+                <div id="stepBody"></div>
+                <div class="modal-actions">
+                  <button class="btn-secondary" id="btnPrev">取消</button>
+                  <button class="btn-primary" id="btnNext">下一步</button>
+                </div>
+              </div>
+
+              <!-- 底部滑出键盘抽屉 -->
+              <div class="keyboard-drawer" id="keyboardDrawer">
+                <div class="kb-toolbar">
+                  <span id="kbTitle">安全数字键盘</span>
+                  <span class="kb-mode-pill" id="kbModePill">NUM</span>
+                </div>
+                <div class="keypad" id="keypad">
+                  <button class="key" data-k="1">1</button>
+                  <button class="key" data-k="2">2</button>
+                  <button class="key" data-k="3">3</button>
+                  <button class="key" data-k="4">4</button>
+                  <button class="key" data-k="5">5</button>
+                  <button class="key" data-k="6">6</button>
+                  <button class="key" data-k="7">7</button>
+                  <button class="key" data-k="8">8</button>
+                  <button class="key" data-k="9">9</button>
+                  <button class="key muted" data-k=".">.</button>
+                  <button class="key" data-k="0">0</button>
+                  <button class="key muted" data-k="del">⌫</button>
+                </div>
+                <div class="plate-keyboard" id="plateKeyboard" style="display:none;">
+                  <div class="plate-row">
+                    <button class="plate-key accent" data-pk="渝">渝</button>
+                    <button class="plate-key" data-pk="川">川</button>
+                    <button class="plate-key" data-pk="粤">粤</button>
+                    <button class="plate-key" data-pk="京">京</button>
+                    <button class="plate-key" data-pk="沪">沪</button>
+                    <button class="plate-key" data-pk="·">·</button>
+                    <button class="plate-key" data-pk=" ">空格</button>
+                  </div>
+                  <div class="plate-row">
+                    <button class="plate-key" data-pk="1">1</button>
+                    <button class="plate-key" data-pk="2">2</button>
+                    <button class="plate-key" data-pk="3">3</button>
+                    <button class="plate-key" data-pk="4">4</button>
+                    <button class="plate-key" data-pk="5">5</button>
+                    <button class="plate-key" data-pk="6">6</button>
+                    <button class="plate-key" data-pk="7">7</button>
+                    <button class="plate-key" data-pk="8">8</button>
+                    <button class="plate-key" data-pk="9">9</button>
+                    <button class="plate-key" data-pk="0">0</button>
+                  </div>
+                  <div class="plate-row">
+                    <button class="plate-key" data-pk="Q">Q</button>
+                    <button class="plate-key" data-pk="W">W</button>
+                    <button class="plate-key" data-pk="E">E</button>
+                    <button class="plate-key" data-pk="R">R</button>
+                    <button class="plate-key" data-pk="T">T</button>
+                    <button class="plate-key" data-pk="Y">Y</button>
+                    <button class="plate-key" data-pk="U">U</button>
+                    <button class="plate-key" data-pk="I">I</button>
+                    <button class="plate-key" data-pk="O">O</button>
+                    <button class="plate-key" data-pk="P">P</button>
+                  </div>
+                  <div class="plate-row">
+                    <button class="plate-key" data-pk="A">A</button>
+                    <button class="plate-key" data-pk="S">S</button>
+                    <button class="plate-key" data-pk="D">D</button>
+                    <button class="plate-key" data-pk="F">F</button>
+                    <button class="plate-key" data-pk="G">G</button>
+                    <button class="plate-key" data-pk="H">H</button>
+                    <button class="plate-key" data-pk="J">J</button>
+                    <button class="plate-key" data-pk="K">K</button>
+                    <button class="plate-key" data-pk="L">L</button>
+                    <button class="plate-key wide" data-pk="del">⌫</button>
+                  </div>
+                  <div class="plate-row">
+                    <button class="plate-key" data-pk="Z">Z</button>
+                    <button class="plate-key" data-pk="X">X</button>
+                    <button class="plate-key" data-pk="C">C</button>
+                    <button class="plate-key" data-pk="V">V</button>
+                    <button class="plate-key" data-pk="B">B</button>
+                    <button class="plate-key" data-pk="N">N</button>
+                    <button class="plate-key" data-pk="M">M</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tap-dot" id="tapDot"></div>
+          <div class="tap-ripple" id="tapRipple"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn active" id="btnReplay">重播演示</button>
+    <button class="ctrl-btn" id="btnSound">音效：开</button>
+    <button class="ctrl-btn" id="btnClean">干净录屏模式</button>
+    <button class="ctrl-btn" id="btnFullscreen">全屏</button>
+    <span class="status-text" id="statusText">准备就绪</span>
+  </div>
+
+<script>
+(function() {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let runId = 0;
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  const stageWrap = document.getElementById('stageWrap');
+  const cameraLayer = document.getElementById('cameraLayer');
+  const phoneScreen = document.getElementById('phoneScreen');
+  const sceneHomeScreen = document.getElementById('sceneHomeScreen');
+  const sceneApp = document.getElementById('sceneApp');
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const stepTag = document.getElementById('stepTag');
+  const stepTitle = document.getElementById('stepTitle');
+  const stepBody = document.getElementById('stepBody');
+  const keyboardDrawer = document.getElementById('keyboardDrawer');
+  const kbTitle = document.getElementById('kbTitle');
+  const kbModePill = document.getElementById('kbModePill');
+  const keypad = document.getElementById('keypad');
+  const plateKeyboard = document.getElementById('plateKeyboard');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const tapDot = document.getElementById('tapDot');
+  const tapRipple = document.getElementById('tapRipple');
+  const statusText = document.getElementById('statusText');
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration = 0.04, type = 'sine', gainVal = 0.09) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
+  }
+
+  const sfx = {
+    tap: () => playTone(520, 0.04, 'triangle', 0.11),
+    key: () => playTone(760 + Math.random() * 90, 0.028, 'sine', 0.07),
+    done: () => {
+      playTone(660, 0.08, 'sine', 0.1);
+      setTimeout(() => playTone(990, 0.14, 'sine', 0.11), 70);
+    }
+  };
+
+  function setStepPill(idx) {
+    document.querySelectorAll('.step-pill').forEach(el => {
+      el.classList.toggle('active', Number(el.dataset.step) === idx);
+    });
+  }
+
+  function isPortraitLayout() {
+    return window.innerWidth <= 820 || window.innerHeight > window.innerWidth;
+  }
+
+  function setCamera(desktopScale) {
+    if (isPortraitLayout()) {
+      cameraLayer.style.transform = 'scale(1)';
+    } else {
+      cameraLayer.style.transform = `scale(${desktopScale})`;
+    }
+  }
+
+  function setKeyboardMode(mode) {
+    if (mode === 'none') {
+      modalBackdrop.classList.remove('with-keyboard');
+      keyboardDrawer.classList.remove('open');
+      return;
+    }
+    modalBackdrop.classList.add('with-keyboard');
+    keyboardDrawer.classList.add('open');
+    if (mode === 'num') {
+      kbTitle.textContent = '安全数字键盘';
+      kbModePill.textContent = '123';
+      keypad.style.display = 'grid';
+      plateKeyboard.style.display = 'none';
+    } else {
+      kbTitle.textContent = '车牌与字符键盘';
+      kbModePill.textContent = '渝·ABC';
+      keypad.style.display = 'none';
+      plateKeyboard.style.display = 'flex';
+    }
+  }
+
+  async function tapElement(el, soundType = 'tap', pace = 'normal') {
+    if (!el) return;
+    const screenRect = phoneScreen.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const scaleX = screenRect.width / (phoneScreen.offsetWidth || 1);
+    const scaleY = screenRect.height / (phoneScreen.offsetHeight || 1);
+    const x = (elRect.left + elRect.width / 2 - screenRect.left) / scaleX;
+    const y = (elRect.top + elRect.height / 2 - screenRect.top) / scaleY;
+
+    tapDot.style.left = x + 'px';
+    tapDot.style.top = y + 'px';
+    tapRipple.style.left = x + 'px';
+    tapRipple.style.top = y + 'px';
+
+    const downWait = pace === 'fast' ? 32 : 60;
+    const holdWait = pace === 'fast' ? 55 : 95;
+    const releaseWait = pace === 'fast' ? 38 : 110;
+
+    tapDot.classList.add('show');
+    await sleep(downWait);
+    tapDot.classList.add('press');
+    el.classList.add('hit');
+    sfx[soundType]?.();
+
+    tapRipple.classList.remove('play');
+    void tapRipple.offsetWidth;
+    tapRipple.classList.add('play');
+
+    await sleep(holdWait);
+    el.classList.remove('hit');
+    tapDot.classList.remove('press');
+    await sleep(releaseWait);
+  }
+
+  function resetAppState() {
+    sceneHomeScreen.classList.add('active');
+    sceneApp.classList.remove('active');
+    modalBackdrop.classList.remove('open');
+    setKeyboardMode('none');
+    document.getElementById('totalAmount').textContent = '¥0.00';
+    document.getElementById('recordCount').textContent = '0 笔';
+    document.getElementById('recordDate').textContent = '—';
+    document.getElementById('backupBadge').textContent = '本地自动备份就绪';
+    document.getElementById('recordList').innerHTML = '<div class="empty-tip">暂无记录，点上方「记一笔」开始</div>';
+    setCamera(1);
+    setStepPill(0);
+  }
+
+  async function runDemo() {
+    const myRun = ++runId;
+    const alive = () => myRun === runId;
+    resetAppState();
+    statusText.textContent = '0/6 桌面启动中...';
+    await sleep(360);
+    if (!alive()) return;
+
+    // 0. 点击桌面 App 图标
+    await tapElement(document.getElementById('appIconTarget'), 'tap', 'normal');
+    if (!alive()) return;
+    sceneHomeScreen.classList.remove('active');
+    sceneApp.classList.add('active');
+    statusText.textContent = '进入报销待整理';
+    await sleep(320);
+    if (!alive()) return;
+
+    // 点击记一笔
+    setStepPill(1);
+    setCamera(1.04);
+    await tapElement(document.getElementById('btnRecord'), 'tap', 'normal');
+    if (!alive()) return;
+
+    // 步骤 1：金额 200（加速连击）
+    modalBackdrop.classList.add('open');
+    setKeyboardMode('num');
+    btnPrev.textContent = '取消';
+    btnNext.textContent = '下一步';
+    stepTag.textContent = '步骤 1 / 5';
+    stepTitle.textContent = '1. 金额';
+    stepBody.innerHTML = `<div class="input-box"><span id="amtText"></span><span class="caret"></span></div>`;
+    statusText.textContent = '1/6 快速输入金额 200';
+    await sleep(140);
+
+    for (const ch of ['2', '0', '0']) {
+      if (!alive()) return;
+      const keyEl = keypad.querySelector(`[data-k="${ch}"]`);
+      await tapElement(keyEl, 'key', 'fast');
+      document.getElementById('amtText').textContent += ch;
+      await sleep(30);
+    }
+    await sleep(90);
+    await tapElement(btnNext, 'tap', 'fast');
+    if (!alive()) return;
+
+    // 步骤 2：支出摘要 加油
+    setStepPill(2);
+    setCamera(1.05);
+    setKeyboardMode('none');
+    btnPrev.textContent = '上一步';
+    stepTag.textContent = '步骤 2 / 5';
+    stepTitle.textContent = '2. 支出摘要';
+    stepBody.innerHTML = `
+      <div class="input-box"><span id="sumText"></span><span class="caret"></span></div>
+      <div class="preset-chips">
+        <span class="chip">高铁</span><span class="chip">酒店</span><span class="chip">晚饭</span>
+        <span class="chip">午饭</span><span class="chip">打车</span><span class="chip" id="chipFuel">加油</span>
+        <span class="chip">停车</span>
+      </div>`;
+    statusText.textContent = '2/6 选择摘要「加油」';
+    await sleep(150);
+    const chipFuel = document.getElementById('chipFuel');
+    await tapElement(chipFuel, 'tap', 'fast');
+    chipFuel.classList.add('selected');
+    document.getElementById('sumText').textContent = '加油';
+    await sleep(140);
+    await tapElement(btnNext, 'tap', 'fast');
+    if (!alive()) return;
+
+    // 步骤 3：支出类型 行车费用
+    setStepPill(3);
+    stepTag.textContent = '步骤 3 / 5';
+    stepTitle.textContent = '3. 支出类型';
+    stepBody.innerHTML = `
+      <div class="select-box" id="catSelect"><span>行车费用</span><span>⌄</span></div>
+      <div class="picker-sheet" id="catPicker">
+        <div class="picker-opt"><span>办公费</span></div>
+        <div class="picker-opt"><span>差旅费</span></div>
+        <div class="picker-opt active" id="optDrive"><span>行车费用</span><span>✓</span></div>
+        <div class="picker-opt"><span>生活费</span></div>
+      </div>`;
+    statusText.textContent = '3/6 确认类型「行车费用」';
+    await sleep(140);
+    await tapElement(document.getElementById('catSelect'), 'tap', 'fast');
+    document.getElementById('catPicker').classList.add('open');
+    await sleep(140);
+    await tapElement(document.getElementById('optDrive'), 'tap', 'fast');
+    await sleep(90);
+    await tapElement(btnNext, 'tap', 'fast');
+    if (!alive()) return;
+
+    // 步骤 4：发票类型 普通发票
+    setStepPill(4);
+    stepTag.textContent = '步骤 4 / 5';
+    stepTitle.textContent = '4. 发票类型';
+    stepBody.innerHTML = `<div class="select-box"><span>普通发票</span><span>⌄</span></div>`;
+    statusText.textContent = '4/6 发票类型「普通发票」';
+    await sleep(220);
+    await tapElement(btnNext, 'tap', 'fast');
+    if (!alive()) return;
+
+    // 步骤 5：备注 渝 B·1766N（加速连击）
+    setStepPill(5);
+    setCamera(1.06);
+    btnNext.textContent = '完成';
+    stepTag.textContent = '步骤 5 / 5';
+    stepTitle.textContent = '5. 备注（必填）';
+    stepBody.innerHTML = `<div class="input-box"><span id="noteText"></span><span class="caret"></span></div>`;
+    setKeyboardMode('plate');
+    statusText.textContent = '5/6 快速输入车牌 渝 B·1766N';
+    await sleep(160);
+
+    const noteChars = ['渝', ' ', 'B', '·', '1', '7', '6', '6', 'N'];
+    const noteEl = document.getElementById('noteText');
+    for (const ch of noteChars) {
+      if (!alive()) return;
+      const keyEl = plateKeyboard.querySelector(`[data-pk="${ch}"]`);
+      await tapElement(keyEl, 'key', 'fast');
+      noteEl.textContent += ch;
+      await sleep(22);
+    }
+    await sleep(140);
+    await tapElement(btnNext, 'done', 'fast');
+    if (!alive()) return;
+
+    // 6. 完成入账
+    setKeyboardMode('none');
+    modalBackdrop.classList.remove('open');
+    setStepPill(6);
+    setCamera(1);
+    document.getElementById('totalAmount').textContent = '¥200.00';
+    document.getElementById('recordCount').textContent = '1 笔';
+    document.getElementById('recordDate').textContent = '12月23日';
+    document.getElementById('backupBadge').textContent = '已自动备份 16:06:44';
+    document.getElementById('recordList').innerHTML = `
+      <div class="record-item">
+        <div>
+          <div class="title">加油200，渝 B·1766N</div>
+          <div class="tags">
+            <span class="tag-blue">@行车费用</span>
+            <span class="tag-amber">&普通发票</span>
+          </div>
+        </div>
+        <span class="edit-chip">编辑</span>
+      </div>`;
+    tapDot.classList.remove('show');
+    statusText.textContent = '6/6 入账完成（¥200.00）';
+  }
+
+  document.getElementById('btnReplay').addEventListener('click', () => {
+    ensureAudio();
+    runDemo();
+  });
+
+  const btnSound = document.getElementById('btnSound');
+  btnSound.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    btnSound.textContent = soundEnabled ? '音效：开' : '音效：静音';
+    btnSound.classList.toggle('active', soundEnabled);
+    if (soundEnabled) {
+      ensureAudio();
+      sfx.tap();
+    }
+  });
+
+  const btnClean = document.getElementById('btnClean');
+  btnClean.addEventListener('click', () => {
+    document.body.classList.toggle('clean-mode');
+    btnClean.classList.toggle('active', document.body.classList.contains('clean-mode'));
+  });
+
+  document.getElementById('btnFullscreen').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      stageWrap.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (isPortraitLayout()) cameraLayer.style.transform = 'scale(1)';
+  });
+
+  runDemo();
+})();
+</script>
+</body>
+</html>
